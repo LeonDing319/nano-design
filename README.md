@@ -10,7 +10,9 @@ Turn any image into living motion.
 
 # Nano Design
 
-A design app that animates an image or a video into ASCII, Glitch, Liquid, or Marble art. This repository is the core implementation of [nanodesign.app](https://nanodesign.app/).
+A design app that animates an image or a video into ASCII, Glitch, Liquid, or Marble art.
+
+This repository is the core implementation of [nanodesign.app](https://nanodesign.app/).
 
 ## 🚀 Quick start
 
