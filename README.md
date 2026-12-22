@@ -59,6 +59,21 @@ npm run dev
 * **Private by design**: every effect renders in your browser, so your files stay on your device.
 * **English and Chinese**: the app follows your browser language, and you can switch at any time.
 
+## 🎬 Examples
+
+Each effect comes with a set of curated presets so you can preview the style instantly. Drop in your own image to remix any preset, or start from scratch.
+
+<table>
+<tr>
+<td width="50%"><video src="https://github.com/user-attachments/assets/ef00dcea-b5e2-4f37-9764-a57a91deaf5a" controls></video></td>
+<td width="50%"><video src="https://github.com/user-attachments/assets/1af3e727-3319-4d2f-b4c4-77e96ddf5eda" controls></video></td>
+</tr>
+<tr>
+<td width="50%"><video src="https://github.com/user-attachments/assets/e5b23c12-0fe8-4bcb-8303-86d694b11b0c" controls></video></td>
+<td width="50%"><video src="https://github.com/user-attachments/assets/1e3a6bd1-9cd7-455b-8c94-33b2ff8fd93b" controls></video></td>
+</tr>
+</table>
+
 ## 🛠️ Stack
 
 Next.js, React, TypeScript, and Tailwind CSS. The effects are written by hand with Canvas and WebGL shaders.
