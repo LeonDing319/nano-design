@@ -40,7 +40,7 @@ Doing it by hand:
 
 ```bash
 git clone https://github.com/LeonDing319/nano-design.git
-cd nano-design/nano-design
+cd nano-design
 npm install
 npm run dev
 ```
