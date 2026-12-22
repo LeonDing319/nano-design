@@ -6,6 +6,10 @@ Turn any image into living motion.
 
 [Website](https://nanodesign.app/)
 
+<img src=".github/example-liquid.jpg" alt="The Liquid effect bending a portrait into blue waves, with its controls on the right" width="800">
+
+<img src=".github/example-glitch.jpg" alt="The Glitch effect splitting a plaster bust into red, green, and blue, with its controls on the right" width="800">
+
 </div>
 
 # Nano Design
@@ -54,14 +58,6 @@ npm run dev
 * **Saved designs**: bookmark a look and return to it later. Designs are stored in your browser.
 * **Private by design**: every effect renders in your browser, so your files stay on your device.
 * **English and Chinese**: the app follows your browser language, and you can switch at any time.
-
-## 🎬 Examples
-
-Each effect comes with a set of curated presets so you can preview the style instantly. Drop in your own image to remix any preset, or start from scratch.
-
-<img src=".github/example-liquid.jpg" alt="The Liquid effect bending a portrait into blue waves, with its controls on the right" width="100%">
-
-<img src=".github/example-glitch.jpg" alt="The Glitch effect splitting a plaster bust into red, green, and blue, with its controls on the right" width="100%">
 
 ## 🛠️ Stack
 
