@@ -16,9 +16,7 @@ This repository is the core implementation of [nanodesign.app](https://nanodesig
 
 ## 🚀 Quick start
 
-Nothing to install: open [nanodesign.app](https://nanodesign.app/) and drop in an image.
-
-To install it on your own computer, you need Git and Node.js 20.9 or newer.
+You need Git and Node.js 20.9 or newer.
 
 macOS and Linux:
 
