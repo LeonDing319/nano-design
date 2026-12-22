@@ -16,7 +16,23 @@ A design app that animates an image or a video into ASCII, Glitch, Liquid, or Ma
 
 Nothing to install: open [nanodesign.app](https://nanodesign.app/) and drop in an image.
 
-To run it on your own computer, you need Node.js 20.9 or newer:
+To install it on your own computer, you need Git and Node.js 20.9 or newer.
+
+macOS and Linux:
+
+```bash
+curl -fsSL https://nanodesign.app/install.sh | sh
+```
+
+Windows, in PowerShell:
+
+```powershell
+irm https://nanodesign.app/install.ps1 | iex
+```
+
+It downloads Nano Design into a `nano-design` folder in your home folder, builds it, starts it, and opens http://localhost:3000 in your browser. Run the same command again to start it later: it fetches the latest version first.
+
+Doing it by hand:
 
 ```bash
 git clone https://github.com/LeonDing319/nano-design.git
@@ -24,8 +40,6 @@ cd nano-design/nano-design
 npm install
 npm run dev
 ```
-
-Then open http://localhost:3000, drop in an image or a video, pick an effect, and export.
 
 ## ✨ Features
 
