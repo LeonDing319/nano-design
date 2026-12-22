@@ -28,7 +28,7 @@ else
 fi
 
 # 3. Build it.
-cd "$DIR/nano-design"
+cd "$DIR"
 npm install
 npm run build
 
