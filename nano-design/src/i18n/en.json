@@ -15,8 +15,9 @@
     "formats": "JPG, PNG, WebP, MP4 supported, up to 100MB",
     "dropOverlay": "Drop file here",
     "error": {
-      "type": "Unsupported file type. Please use JPG, PNG or WebP.",
-      "size": "File too large. Up to 10MB.",
+      "type": "Unsupported file type. Please use JPG, PNG, WebP or MP4.",
+      "size": "File too large. Images up to 10MB.",
+      "sizeVideo": "File too large. Videos up to 100MB.",
       "load": "Failed to load image"
     }
   },

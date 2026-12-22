@@ -36,7 +36,7 @@ export function useImageUpload() {
   const loadVideo = useCallback((file: File): Promise<HTMLVideoElement> => {
     return new Promise((resolve, reject) => {
       if (file.size > MAX_VIDEO_SIZE) {
-        reject(new Error(t('size')))
+        reject(new Error(t('sizeVideo')))
         return
       }
       const url = URL.createObjectURL(file)

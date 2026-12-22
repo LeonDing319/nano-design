@@ -18,7 +18,7 @@ import { ControlGroup, SectionLabel } from '@/components/controls/ControlGroup'
 import { VideoControls } from '@/components/controls/VideoControls'
 import { AlignJustify, Shuffle, Layers, LayoutGrid, Move, ArrowDownUp, Palette, Type, Eye, Image, Play, Sun, Contrast, Grid, Waves, Dices } from 'lucide-react'
 import { playSound } from '@/utils/sound'
-import { saveDesign } from '@/lib/saved-designs'
+import { saveDesign, type SavedDesign } from '@/lib/saved-designs'
 
 interface SidebarProps {
   canvasRef: React.RefObject<HTMLCanvasElement | null>
@@ -51,22 +51,37 @@ export function Sidebar({ canvasRef }: SidebarProps) {
 
   const tActions = useTranslations('actions')
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saved' | 'duplicate'>('idle')
-  const [lastPresetId, setLastPresetId] = useState<string | undefined>()
+  // A ref, not state: two quick Inspire clicks must each see the example the other one just picked
+  const lastPresetId = useRef<string | undefined>(undefined)
   const initialLoaded = useRef(false)
   const showcaseSourceEffect = useRef<EffectType | null>(null)
 
   const currentVideoRef = useRef(state.video)
   currentVideoRef.current = state.video
 
-  const loadShowcasePreset = useCallback((preset: ShowcasePreset) => {
-    showcaseSourceEffect.current = preset.effect
+  // Each picture or video load takes a number. A load that finishes after a newer one started is dropped
+  const loadId = useRef(0)
+  // Set when a saved design changes the effect, so the effect change does not load an example over it
+  const keepSettingsOnSwitch = useRef(false)
+  // The video we paused because Marble does not show it
+  const pausedForMarble = useRef<HTMLVideoElement | null>(null)
 
-    // 清理旧视频
+  const dropOldVideo = useCallback(() => {
     const oldVideo = currentVideoRef.current
     if (oldVideo) {
       oldVideo.pause()
       oldVideo.removeAttribute('src')
       oldVideo.load()
+    }
+  }, [])
+
+  const loadShowcasePreset = useCallback((preset: ShowcasePreset) => {
+    const id = ++loadId.current
+    const hasMedia = !!(preset.video || preset.image)
+    // An example without a picture (Marble) leaves the picture on the canvas alone, so it stays whose it was
+    if (hasMedia) {
+      showcaseSourceEffect.current = preset.effect
+      dropOldVideo()
     }
 
     const applyParams = () => {
@@ -90,6 +105,7 @@ export function Sidebar({ canvasRef }: SidebarProps) {
       video.playsInline = true
       video.loop = true
       video.onloadeddata = () => {
+        if (id !== loadId.current) return
         video.play()
         dispatch({ type: 'SET_VIDEO', payload: video })
         // SET_VIDEO 会重置参数，所以在下一帧恢复
@@ -99,6 +115,7 @@ export function Sidebar({ canvasRef }: SidebarProps) {
     } else if (preset.image) {
       const img = new window.Image()
       img.onload = () => {
+        if (id !== loadId.current) return
         dispatch({ type: 'SET_IMAGE', payload: img })
         requestAnimationFrame(applyParams)
       }
@@ -107,23 +124,58 @@ export function Sidebar({ canvasRef }: SidebarProps) {
       // 无素材的预设（如液态艺术），直接应用参数
       applyParams()
     }
-  }, [dispatch])
+  }, [dispatch, dropOldVideo])
 
-  // 初始加载：随机展示一个预设
+  // Open a saved design: its picture comes back if it has one, then its settings
+  const loadSavedDesign = useCallback((design: SavedDesign) => {
+    const id = ++loadId.current
+    const applyParams = () => {
+      if (design.effectType !== state.activeEffect) keepSettingsOnSwitch.current = true
+      dispatch({ type: 'SET_EFFECT', payload: design.effectType })
+      dispatch({ type: 'SET_GLITCH_PRESET', payload: design.glitchParams })
+      dispatch({ type: 'SET_ASCII_PRESET', payload: design.asciiParams })
+      if (design.marbleParams) dispatch({ type: 'SET_MARBLE_PRESET', payload: design.marbleParams })
+      if (design.flowParams) dispatch({ type: 'SET_FLOW_PRESET', payload: design.flowParams })
+    }
+    if (design.sourceImageDataUrl) {
+      const img = new window.Image()
+      img.onload = () => {
+        if (id !== loadId.current) return
+        dropOldVideo()
+        showcaseSourceEffect.current = null     // the saved picture is the user's own from here on
+        dispatch({ type: 'SET_IMAGE', payload: img })
+        // SET_IMAGE resets the settings, so put the design's back on the next frame
+        requestAnimationFrame(applyParams)
+      }
+      img.src = design.sourceImageDataUrl
+    } else {
+      applyParams()
+    }
+  }, [dispatch, dropOldVideo, state.activeEffect])
+
+  useEffect(() => {
+    const handler = (e: Event) => loadSavedDesign((e as CustomEvent<SavedDesign>).detail)
+    window.addEventListener('nano:load-design', handler)
+    return () => window.removeEventListener('nano:load-design', handler)
+  }, [loadSavedDesign])
+
   // 初始加载：随机展示一个预设
   useEffect(() => {
     if (initialLoaded.current) return
     initialLoaded.current = true
     const preset = getRandomShowcasePreset()
     if (preset) {
-      setLastPresetId(preset.id)
+      lastPresetId.current = preset.id
       loadShowcasePreset(preset)
     }
   }, [loadShowcasePreset])
 
   // 用户上传素材时清除预设标记
   useEffect(() => {
-    const handler = () => { showcaseSourceEffect.current = null }
+    const handler = () => {
+      showcaseSourceEffect.current = null
+      loadId.current++        // an example still loading must not land on top of the upload
+    }
     window.addEventListener('nano:user-upload', handler)
     return () => window.removeEventListener('nano:user-upload', handler)
   }, [])
@@ -133,19 +185,34 @@ export function Sidebar({ canvasRef }: SidebarProps) {
   useEffect(() => {
     if (prevEffect.current === state.activeEffect) return
     prevEffect.current = state.activeEffect
+
+    // Marble does not show the video, so it rests there and plays again on the way out
+    if (state.activeEffect === 'marble') {
+      if (state.video && !state.video.paused) {
+        state.video.pause()
+        pausedForMarble.current = state.video
+      }
+    } else if (pausedForMarble.current) {
+      if (pausedForMarble.current === state.video) state.video.play()
+      pausedForMarble.current = null
+    }
+
+    // A saved design brought its own settings: keep them
+    if (keepSettingsOnSwitch.current) {
+      keepSettingsOnSwitch.current = false
+      return
+    }
+
     // 液态艺术不依赖素材，始终尝试加载预设
     if (state.activeEffect !== 'marble') {
       if (!showcaseSourceEffect.current) return // 用户自己上传的素材，保留
       if (showcaseSourceEffect.current === state.activeEffect) return // 切回同一效果
     }
 
-    // 清除旧预设素材
-    if (state.video) state.video.pause()
-
     // 尝试加载目标效果的预设
     const preset = getRandomPreset(state.activeEffect)
     if (preset) {
-      setLastPresetId(preset.id)
+      lastPresetId.current = preset.id
       loadShowcasePreset(preset)
     } else {
       showcaseSourceEffect.current = null
@@ -156,13 +223,13 @@ export function Sidebar({ canvasRef }: SidebarProps) {
   // 灵感：按顺序切换到下一个预设素材
   const handleInspire = useCallback(() => {
     const effect = state.activeEffect
-    const preset = getNextPreset(effect, lastPresetId)
+    const preset = getNextPreset(effect, lastPresetId.current)
     if (preset) {
-      setLastPresetId(preset.id)
+      lastPresetId.current = preset.id
       loadShowcasePreset(preset)
     }
     playSound('BubblePop')
-  }, [state.activeEffect, lastPresetId, loadShowcasePreset])
+  }, [state.activeEffect, loadShowcasePreset])
 
   // 随机：在当前素材上随机生成参数
   const handleRandomize = useCallback(() => {
@@ -210,7 +277,7 @@ export function Sidebar({ canvasRef }: SidebarProps) {
       return tmp.toDataURL('image/jpeg', 0.5)
     })() : undefined
 
-    saveDesign(state.activeEffect, state.glitchParams, state.asciiParams, canvas, dataUrl).then((result) => {
+    saveDesign(state.activeEffect, state, canvas, dataUrl).then((result) => {
       setSaveStatus(result ? 'saved' : 'duplicate')
       setTimeout(() => setSaveStatus('idle'), 1500)
       if (result) {

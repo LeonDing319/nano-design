@@ -1,4 +1,4 @@
-import { EffectType, GlitchParams, AsciiParams } from '@/types'
+import { EffectType, GlitchParams, AsciiParams, MarbleParams, FlowParams } from '@/types'
 
 export type SavedDesign = {
   id: string
@@ -6,6 +6,8 @@ export type SavedDesign = {
   name: string
   glitchParams: GlitchParams
   asciiParams: AsciiParams
+  marbleParams?: MarbleParams   // designs saved before Marble and Flow were stored have neither
+  flowParams?: FlowParams
   thumbnail: string
   sourceImageDataUrl?: string
   createdAt: number
@@ -57,13 +59,20 @@ function generateThumbnail(canvas: HTMLCanvasElement): string {
   return offscreen.toDataURL('image/jpeg', 0.6)
 }
 
+export type DesignParams = {
+  glitchParams: GlitchParams
+  asciiParams: AsciiParams
+  marbleParams: MarbleParams
+  flowParams: FlowParams
+}
+
 export async function saveDesign(
   effectType: EffectType,
-  glitchParams: GlitchParams,
-  asciiParams: AsciiParams,
+  params: DesignParams,
   canvas: HTMLCanvasElement,
   sourceImageDataUrl?: string,
 ): Promise<SavedDesign | null> {
+  const { glitchParams, asciiParams, marbleParams, flowParams } = params
   const all = await getSavedDesigns()
 
   // 去重：相同 effect + 相同参数 + 相同来源图片
@@ -72,6 +81,8 @@ export async function saveDesign(
       d.effectType === effectType &&
       JSON.stringify(d.glitchParams) === JSON.stringify(glitchParams) &&
       JSON.stringify(d.asciiParams) === JSON.stringify(asciiParams) &&
+      JSON.stringify(d.marbleParams) === JSON.stringify(marbleParams) &&
+      JSON.stringify(d.flowParams) === JSON.stringify(flowParams) &&
       (d.sourceImageDataUrl ?? null) === (sourceImageDataUrl ?? null),
   )
   if (duplicate) return null
@@ -84,6 +95,8 @@ export async function saveDesign(
     name: `${effectType} #${count + 1}`,
     glitchParams: { ...glitchParams },
     asciiParams: { ...asciiParams },
+    marbleParams: { ...marbleParams },
+    flowParams: { ...flowParams },
     thumbnail: generateThumbnail(canvas),
     ...(sourceImageDataUrl ? { sourceImageDataUrl } : {}),
     createdAt: Date.now(),

@@ -53,7 +53,7 @@ export function NavRail() {
       return tmp.toDataURL('image/jpeg', 0.5)
     })() : undefined
 
-    saveDesign(state.activeEffect, state.glitchParams, state.asciiParams, canvas, dataUrl).then((result) => {
+    saveDesign(state.activeEffect, state, canvas, dataUrl).then((result) => {
       setSaveStatus(result ? 'saved' : 'duplicate')
       setTimeout(() => setSaveStatus('idle'), 1500)
       if (result) {

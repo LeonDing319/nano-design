@@ -23,6 +23,8 @@ export function VideoControls({ video }: VideoControlsProps) {
     }
     video.addEventListener('play', onPlay)
     video.addEventListener('pause', onPause)
+    // The video usually starts playing before these listeners exist, so read where it is now
+    if (video.paused) onPause(); else onPlay()
 
     return () => {
       video.removeEventListener('play', onPlay)

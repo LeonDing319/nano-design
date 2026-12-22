@@ -15,8 +15,9 @@
     "formats": "支持 JPG、PNG、WebP、MP4，最大 100MB",
     "dropOverlay": "将文件拖放到此处",
     "error": {
-      "type": "不支持的文件类型，请使用 JPG、PNG 或 WebP",
-      "size": "文件过大，最大支持 10MB",
+      "type": "不支持的文件类型，请使用 JPG、PNG、WebP 或 MP4",
+      "size": "文件过大，图片最大支持 10MB",
+      "sizeVideo": "文件过大，视频最大支持 100MB",
       "load": "图片加载失败"
     }
   },

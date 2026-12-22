@@ -112,9 +112,8 @@ export function SavedDesignsPanel({ open, onOpenChange }: SavedDesignsPanelProps
   const effectIds = [...new Set(designs.map((d) => d.effectType))] as EffectType[]
 
   const handleLoad = (design: SavedDesign) => {
-    dispatch({ type: 'SET_EFFECT', payload: design.effectType })
-    dispatch({ type: 'SET_GLITCH_PRESET', payload: design.glitchParams })
-    dispatch({ type: 'SET_ASCII_PRESET', payload: design.asciiParams })
+    dispatch({ type: 'SET_SHOW_ABOUT', payload: false })
+    window.dispatchEvent(new CustomEvent('nano:load-design', { detail: design }))
     onOpenChange(false)
   }
 

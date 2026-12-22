@@ -113,7 +113,10 @@ export default function Home() {
             <InfiniteCanvas canvasRef={canvasRef} />
           )}
         </main>
-        {!state.showAbout && <Sidebar canvasRef={canvasRef} />}
+        {/* Hidden behind About, not removed: it holds the picture on the canvas and loads saved designs */}
+        <div style={{ display: state.showAbout ? 'none' : 'contents' }}>
+          <Sidebar canvasRef={canvasRef} />
+        </div>
         <NavRail />
       </div>
     </div>

@@ -108,6 +108,9 @@ export const EffectCanvas = memo(forwardRef<HTMLCanvasElement>(function EffectCa
       height = MARBLE_DEFAULT_SIZE
     }
 
+    // A video that is being swapped out has no size for a frame or two: nothing to draw yet
+    if (width === 0 || height === 0) return
+
     const dpr = window.devicePixelRatio || 1
     const pw = width * dpr
     const ph = height * dpr
