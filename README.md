@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="Nano Design" width="800">
+<img src=".github/banner.svg" alt="Nano Design" width="800">
 
 Turn any image into living motion.
 
@@ -59,13 +59,9 @@ npm run dev
 
 Each effect comes with a set of curated presets so you can preview the style instantly. Drop in your own image to remix any preset, or start from scratch.
 
-https://github.com/user-attachments/assets/ef00dcea-b5e2-4f37-9764-a57a91deaf5a
+<img src=".github/example-liquid.jpg" alt="The Liquid effect bending a portrait into blue waves, with its controls on the right" width="100%">
 
-https://github.com/user-attachments/assets/1af3e727-3319-4d2f-b4c4-77e96ddf5eda
-
-https://github.com/user-attachments/assets/e5b23c12-0fe8-4bcb-8303-86d694b11b0c
-
-https://github.com/user-attachments/assets/1e3a6bd1-9cd7-455b-8c94-33b2ff8fd93b
+<img src=".github/example-glitch.jpg" alt="The Glitch effect splitting a plaster bust into red, green, and blue, with its controls on the right" width="100%">
 
 ## 🛠️ Stack
 
