@@ -28,7 +28,7 @@ if (Test-Path (Join-Path $dir ".git")) {
 if ($LASTEXITCODE -ne 0) { return }
 
 # 3. Build it.
-Set-Location $dir
+Set-Location (Join-Path $dir "nano-design")
 npm install
 if ($LASTEXITCODE -ne 0) { return }
 npm run build

@@ -2,25 +2,25 @@
 .claude
 
 # dependencies
-node_modules
+nano-design/node_modules
 
 # next.js
-.next/
-out/
+nano-design/.next/
+nano-design/out/
 
 # misc
 .DS_Store
 *.pem
 
 # env
-.env*
+nano-design/.env*
 
 # typescript
-*.tsbuildinfo
-next-env.d.ts
+nano-design/*.tsbuildinfo
+nano-design/next-env.d.ts
 
 # vercel
-.vercel
+nano-design/.vercel
 
 # temp files
-.tmp-*
+nano-design/.tmp-*
